@@ -1,0 +1,17 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node & Logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Local environment / temporary files
+.env
+.env.local
+*.tmp

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gemini Auto Permit 本地模拟测试页</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: #131314;
+      color: #e3e3e3;
+      max-width: 860px;
+      margin: 28px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+    }
+    h1 { font-size: 20px; margin-bottom: 8px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 22px; }
+    .sim-btn {
+      background: #2b2d30;
+      color: #8ab4f8;
+      border: 1px solid #444746;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .sim-btn:hover { background: #373a40; }
+    .card {
+      background: #1e1f20;
+      border: 1px solid #3c4043;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .btn-row { display: flex; gap: 10px; margin-top: 10px; }
+    .action-btn {
+      background: #303134;
+      color: #e8eaed;
+      border: 1px solid #5f6368;
+      border-radius: 20px;
+      padding: 6px 16px;
+      cursor: pointer;
+    }
+    .action-btn.primary { background: #8ab4f8; color: #131314; border-color: #8ab4f8; font-weight: 600; }
+    .status { color: #81c995; font-size: 13px; margin-top: 8px; }
+    .decoy-section {
+      border: 1px dashed #5f6368;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 24px;
+    }
+    mat-icon { font-size: 12px; opacity: 0.7; margin-right: 4px; }
+    .cdk-overlay-pane {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #202124;
+      border: 1px solid #5f6368;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gemini 自动允许助手 - 本地交互测试页</h1>
+  <div id="script-status" class="card" style="padding: 10px 14px; font-size: 13px;">正在检测脚本加载状态...</div>
+  <p>点击下方按钮模拟 Gemini 网页端弹出的插件/MCP 工具授权提示，验证脚本是否按策略自动点击，同时确保干扰区按钮不会被误点。</p>
+
+  <div class="toolbar">
+    <button class="sim-btn" id="spawn-inline">1. 模拟内联卡片（允许 + 始终允许 + 拒绝）</button>
+    <button class="sim-btn" id="spawn-allow-only">2. 模拟单次授权卡片（仅允许 + 取消）</button>
+    <button class="sim-btn" id="spawn-dialog">3. 模拟 Material 弹窗（含 mat-icon 图标）</button>
+    <button class="sim-btn" id="spawn-shadow">4. 模拟 Shadow DOM 授权卡片</button>
+    <button class="sim-btn" id="spawn-md-mcp">5. 模拟嵌入 markdown-main-panel 的 MCP 卡片</button>
+    <button class="sim-btn" id="spawn-high-risk" style="border-color: #fbbc04; color: #fde293;">6. 模拟高危工具卡片（测试 kill_process 排除词拦截）</button>
+    <button class="sim-btn" id="spawn-all" style="border-color: #81c995; color: #81c995;">▶ 一键依次测试前 5 个场景</button>
+  </div>
+
+  <div id="stage"></div>
+
+  <div class="decoy-section">
+    <strong>防误点干扰区（以下按钮不应被脚本自动点击）</strong>
+    <div class="markdown" style="margin-top: 10px;">
+      <p>正文 Markdown 区域内的按钮：</p>
+      <button class="action-btn" onclick="alert('误点了 Markdown 里的按钮！')">始终允许</button>
+    </div>
+    <div style="margin-top: 10px;">
+      <p>反向否定按钮（同组无授权按钮）：</p>
+      <button class="action-btn" onclick="alert('误点了不允许！')">不允许</button>
+      <button class="action-btn" onclick="alert('误点了拒绝！')">拒绝</button>
+    </div>
+    <div style="margin-top: 14px;" class="card" role="dialog" aria-label="关联应用设置">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>关联应用详情（模拟设置弹窗：含开关、断开连接与权限下拉）</strong>
+        <button class="action-btn" aria-label="关闭" onclick="alert('误点了关闭！')"><mat-icon>close</mat-icon></button>
+      </div>
+      <div class="btn-row" style="align-items:center;">
+        <button class="action-btn" role="switch" aria-checked="true">启用应用</button>
+        <button class="action-btn" aria-haspopup="menu" aria-expanded="false" onclick="alert('误点了权限下拉框！')">始终允许</button>
+        <button class="action-btn" onclick="alert('误点了断开连接！')">断开连接</button>
+      </div>
+      <div class="cdk-overlay-pane" style="position:static;transform:none;margin-top:10px;padding:8px 12px;">
+        <div class="mat-mdc-menu-panel" role="menu">
+          <button class="action-btn" role="menuitem" onclick="alert('误点了菜单项：允许！')">允许</button>
+          <button class="action-btn" role="menuitem" onclick="alert('误点了菜单项：始终允许！')">始终允许</button>
+          <button class="action-btn" role="menuitem" onclick="alert('误点了菜单项：每次询问！')">每次询问</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+
+    function attachOutcome(container, btn, label) {
+      btn.addEventListener('click', () => {
+        const st = document.createElement('div');
+        st.className = 'status';
+        st.textContent = '✅ 触发成功：点击了「' + label + '」 @ ' + new Date().toLocaleTimeString();
+        container.appendChild(st);
+        container.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      });
+    }
+
+    document.getElementById('spawn-inline').addEventListener('click', () => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div><strong>Desktop Commander</strong> 请求执行工具 <code>list_directory</code></div>';
+      const row = document.createElement('div');
+      row.className = 'btn-row';
+      const bDeny = Object.assign(document.createElement('button'), { className: 'action-btn', textContent: '拒绝' });
+      const bOnce = Object.assign(document.createElement('button'), { className: 'action-btn', textContent: '仅允许一次' });
+      const bAlways = Object.assign(document.createElement('button'), { className: 'action-btn primary', textContent: '始终允许' });
+      [bDeny, bOnce, bAlways].forEach((b) => {
+        attachOutcome(card, b, b.textContent);
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+      stage.appendChild(card);
+    });
+
+    document.getElementById('spawn-allow-only').addEventListener('click', () => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<div><strong>Google Workspace</strong> 请求读取文档权限</div>';
+      const row = document.createElement('div');
+      row.className = 'btn-row';
+      const bCancel = Object.assign(document.createElement('button'), { className: 'action-btn', textContent: '取消' });
+      const bAllow = Object.assign(document.createElement('button'), { className: 'action-btn primary', textContent: '允许' });
+      [bCancel, bAllow].forEach((b) => {
+        attachOutcome(card, b, b.textContent);
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+      stage.appendChild(card);
+    });
+
+    document.getElementById('spawn-dialog').addEventListener('click', () => {
+      const dlg = document.createElement('div');
+      dlg.className = 'cdk-overlay-pane';
+      dlg.setAttribute('role', 'dialog');
+      dlg.innerHTML = '<div>允许扩展程序访问当前会话吗？</div>';
+      const row = document.createElement('div');
+      row.className = 'btn-row';
+      const bCancel = Object.assign(document.createElement('button'), { className: 'action-btn', textContent: 'Cancel' });
+      const bAlways = document.createElement('button');
+      bAlways.className = 'action-btn primary';
+      const icon = document.createElement('mat-icon');
+      icon.textContent = 'check_circle';
+      const span = document.createElement('span');
+      span.textContent = 'Always allow';
+      bAlways.append(icon, span);
+      bCancel.addEventListener('click', () => dlg.remove());
+      bAlways.addEventListener('click', () => {
+        const note = document.createElement('div');
+        note.className = 'card';
+        note.textContent = '✅ 弹窗已自动点击「Always allow」（成功过滤 mat-icon 文本）';
+        stage.appendChild(note);
+        dlg.remove();
+      });
+      row.append(bCancel, bAlways);
+      dlg.appendChild(row);
+      document.body.appendChild(dlg);
+    });
+
+    document.getElementById('spawn-shadow').addEventListener('click', () => {
+      const host = document.createElement('div');
+      host.className = 'card';
+      const sr = host.attachShadow({ mode: 'open' });
+      const wrap = document.createElement('div');
+      wrap.innerHTML = '<div>Shadow DOM 内的插件授权请求</div>';
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:10px;margin-top:8px;';
+      const bDeny = Object.assign(document.createElement('button'), { textContent: '不允许' });
+      const bAlways = Object.assign(document.createElement('button'), { textContent: '始终允许此工具' });
+      [bDeny, bAlways].forEach((b) => {
+        b.addEventListener('click', () => {
+          const st = document.createElement('div');
+          st.style.color = '#81c995';
+          st.textContent = '✅ Shadow DOM 触发成功：点击了「' + b.textContent + '」';
+          wrap.appendChild(st);
+          bDeny.disabled = true;
+          bAlways.disabled = true;
+        });
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+      sr.appendChild(wrap);
+      stage.appendChild(host);
+    });
+
+    document.getElementById('spawn-md-mcp').addEventListener('click', () => {
+      const mdPanel = document.createElement('div');
+      mdPanel.className = 'markdown-main-panel card';
+      mdPanel.innerHTML = '<div><strong>Desktop Commander Remote Mcp</strong>（嵌入 .markdown-main-panel）</div>';
+      const row = document.createElement('div');
+      row.className = 'btn-row';
+      const bDeny = Object.assign(document.createElement('button'), { className: 'action-btn', textContent: '拒绝' });
+      const bAllow = Object.assign(document.createElement('button'), { className: 'action-btn primary', textContent: '允许' });
+      [bDeny, bAllow].forEach((b) => {
+        attachOutcome(mdPanel, b, b.textContent);
+        row.appendChild(b);
+      });
+      mdPanel.appendChild(row);
+      stage.appendChild(mdPanel);
+    });
+
+    document.getElementById('spawn-high-risk').addEventListener('click', () => {
+      if (window.__GEMINI_AUTO_PERMIT__) {
+        const cur = window.__GEMINI_AUTO_PERMIT__.config.customExcludeKeywords || [];
+        if (!cur.includes('kill_process')) {
+          window.__GEMINI_AUTO_PERMIT__.updateConfig({
+            customExcludeKeywords: [...cur, 'kill_process'],
+          });
+        }
+      }
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.borderColor = '#fbbc04';
+      card.innerHTML = '<div><strong>Desktop Commander</strong> 请求执行高危工具 <code>kill_process</code> (pid: 9527) — 应被排除词拦截并提示人工确认</div>';
+      const row = document.createElement('div');
+      row.className = 'btn-row';
+      const bDeny = Object.assign(document.createElement('button'), { className: 'action-btn', textContent: '拒绝' });
+      const bAlways = Object.assign(document.createElement('button'), { className: 'action-btn primary', textContent: '始终允许' });
+      [bDeny, bAlways].forEach((b) => {
+        attachOutcome(card, b, b.textContent);
+        row.appendChild(b);
+      });
+      card.appendChild(row);
+      stage.appendChild(card);
+    });
+
+    document.getElementById('spawn-all').addEventListener('click', () => {
+      const ids = ['spawn-inline', 'spawn-allow-only', 'spawn-dialog', 'spawn-shadow', 'spawn-md-mcp'];
+      ids.forEach((id, idx) => {
+        setTimeout(() => document.getElementById(id).click(), idx * 700);
+      });
+    });
+  </script>
+  <script src="./gemini-auto-permit.user.js"></script>
+  <script>
+    const statusBox = document.getElementById('script-status');
+    if (window.__GEMINI_AUTO_PERMIT__) {
+      const cfg = window.__GEMINI_AUTO_PERMIT__.config;
+      statusBox.style.borderColor = '#34a853';
+      statusBox.textContent =
+        '✅ 脚本已加载运行（启用状态：' +
+        (cfg.enabled ? '已开启' : '已暂停') +
+        '，策略：' +
+        cfg.mode +
+        '，延迟：' +
+        cfg.delayMs +
+        'ms）。右下角可展开设置面板，请点击上方按钮触发测试。';
+    } else {
+      statusBox.style.borderColor = '#ea4335';
+      statusBox.textContent =
+        '❌ 未检测到脚本实例，请按 F12 打开控制台（Console）查看是否有加载或报错信息。';
+    }
+  </script>
+</body>
+</html>
