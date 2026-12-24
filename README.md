@@ -74,6 +74,6 @@ A lightweight Tampermonkey / Violentmonkey userscript for Gemini Web (`https://g
 
 ---
 
-## 开源协议 (License)
+## 许可协议 (License)
 
-本项目基于 [MIT Non-Commercial License (MIT-NC)](./LICENSE) 非商用许可协议发布：允许个人学习、研究与非商业用途的自由使用、修改和分享；未经作者书面授权，禁止用于任何商业用途或付费分发。
+本项目采用 **[MIT + NO CLAUDE License (`MITNC-1.0`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）发布：对除 **Anthropic, PBC** 及其关联方（包括 Claude、Claude Code、ClaudeBot 等模型、爬虫与产品）之外的所有个人与组织授予 MIT 同等的宽松许可（允许自由使用、复制、修改、分发及商用），同时对 Anthropic 及其旗下系统保留全部权利并禁止任何抓取、训练、评测或使用。

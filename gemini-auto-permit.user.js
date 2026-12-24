@@ -8,13 +8,14 @@
 // @description:zh-CN  自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持路由隔离、高危词拦截、严格上下文校验与中英双语面板。
 // @description:en     Automatically clicks "Always allow" or "Allow" on Gemini web tool/app/MCP permission prompts with route isolation, high-risk keyword blocking, and strict context checks.
 // @author             jarv1sX
-// @license            MIT-NC
+// @license            MITNC-1.0
 // @match              https://gemini.google.com/*
 // @grant              GM_getValue
 // @grant              GM_setValue
 // @grant              GM_registerMenuCommand
 // @run-at             document-idle
 // ==/UserScript==
+// SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 (function () {
   'use strict';
