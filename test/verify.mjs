@@ -22,6 +22,7 @@ const {
   collectInteractiveButtons,
   hasValidPermissionContext,
   ClickGuard,
+  AutoPermitController,
   parseCsvKeywords,
 } = api;
 
@@ -543,5 +544,80 @@ test('高危工具 / 卡片正文排除词可精准拦截目标卡片且不误�
     assert.equal(shadowBlocked.blockedKeyword, 'write_file');
   } finally {
     globalThis.window = prevWindow;
+  }
+});
+
+test('AutoPermitController 在窗口最小化或后台标签页 (document.hidden = true) 时仍能自动点击允许', async () => {
+  const prevWindow = globalThis.window;
+  const prevDocument = globalThis.document;
+  const prevMutationObserver = globalThis.MutationObserver;
+
+  let observerCallback = null;
+  globalThis.MutationObserver = class MockMutationObserver {
+    constructor(cb) {
+      observerCallback = cb;
+    }
+    observe() {}
+    disconnect() {}
+  };
+
+  const bDeny = makeMockNode({ tagName: 'BUTTON', text: '不允许' });
+  let clickedCount = 0;
+  const bAlways = makeMockNode({ tagName: 'BUTTON', text: '始终允许' });
+  bAlways.click = () => {
+    clickedCount += 1;
+  };
+  const cardRow = makeMockNode({ tagName: 'DIV', children: [bDeny, bAlways] });
+  const card = makeMockNode({ tagName: 'DIV', className: 'card', children: [cardRow] });
+  const body = makeMockNode({ tagName: 'BODY', children: [card] });
+
+  globalThis.window = {
+    location: {
+      protocol: 'https:',
+      hostname: 'gemini.google.com',
+      pathname: '/app/test-chat',
+      href: 'https://gemini.google.com/app/test-chat',
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    getComputedStyle: () => ({
+      display: 'inline-flex',
+      visibility: 'visible',
+      pointerEvents: 'auto',
+      opacity: '1',
+    }),
+  };
+
+  globalThis.document = {
+    nodeType: 9,
+    hidden: true,
+    body,
+    documentElement: body,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+
+  const controller = new AutoPermitController();
+  controller.config.delayMs = 50;
+
+  try {
+    controller.start();
+    // 取消初次启动的 500ms 扫描，模拟在最小化状态下由 MutationObserver 新触发授权卡片
+    if (controller.debounceTimer) {
+      clearTimeout(controller.debounceTimer);
+      controller.debounceTimer = null;
+    }
+
+    assert.ok(typeof observerCallback === 'function', '应注册 MutationObserver 回调');
+    observerCallback([{ target: card }]);
+
+    await new Promise((resolve) => setTimeout(resolve, 90));
+    assert.equal(clickedCount, 1, 'document.hidden 为 true 时仍应自动点击「始终允许」');
+    assert.equal(controller.clickCount, 1);
+  } finally {
+    controller.stop();
+    globalThis.window = prevWindow;
+    globalThis.document = prevDocument;
+    globalThis.MutationObserver = prevMutationObserver;
   }
 });

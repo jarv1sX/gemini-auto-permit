@@ -1,6 +1,6 @@
 {
   "name": "gemini-auto-permit",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Lightweight Tampermonkey/Violentmonkey userscript for Gemini Web that automatically approves tool, connected app, and MCP permission prompts with auto-mute on settings pages.",
   "main": "gemini-auto-permit.user.js",
   "scripts": {

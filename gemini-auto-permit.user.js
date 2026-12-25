@@ -3,7 +3,7 @@
 // @name:zh-CN         Gemini 自动允许助手 (Auto Permit)
 // @name:en            Gemini Auto Permit
 // @namespace          jarv1sX/gemini-auto-permit
-// @version            1.1.0
+// @version            1.1.1
 // @description        自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持设置页自动静默、严格上下文防误点与中英双语面板。
 // @description:zh-CN  自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持设置页自动静默、严格上下文防误点与中英双语面板。
 // @description:en     Automatically clicks "Always allow" or "Allow" on Gemini web tool/app/MCP permission prompts, with auto-mute on settings pages, strict context guards, and a bilingual panel.
@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  const SCRIPT_VERSION = '1.1.0';
+  const SCRIPT_VERSION = '1.1.1';
   const STORAGE_KEY = 'gemini_auto_permit_config_v1';
   const PANEL_HOST_ID = 'gemini-auto-permit-root';
   const MAX_LOGS = 20;
@@ -1203,13 +1203,6 @@
         this.firstPendingAt = 0;
         return;
       }
-      if (
-        typeof document !== 'undefined' &&
-        document.hidden &&
-        typeof customDelay !== 'number'
-      ) {
-        return;
-      }
 
       const now = Date.now();
       const isCustom = typeof customDelay === 'number';
@@ -1246,7 +1239,6 @@
       }
 
       this.observer = new MutationObserver((mutations) => {
-        if (typeof document !== 'undefined' && document.hidden) return;
         this.syncRouteState();
         if (!this.config.enabled) return;
         for (let i = 0; i < mutations.length; i += 1) {
@@ -1269,9 +1261,8 @@
         });
       }
 
-      // 低频兜底轮询（后台隐藏标签页自动暂停，切回前台时由 visibilitychange 补扫）
+      // 低频兜底轮询（窗口最小化或处于后台标签页时保持运行，切回前台时另有 visibilitychange 补扫）
       this.intervalTimer = setInterval(() => {
-        if (typeof document !== 'undefined' && document.hidden) return;
         this.syncRouteState();
         if (this.config.enabled) {
           this.scanAndAct('interval');
@@ -2202,6 +2193,7 @@
       collectInteractiveButtons,
       hasValidPermissionContext,
       ClickGuard,
+      AutoPermitController,
       parseCsvKeywords,
     };
   } else {

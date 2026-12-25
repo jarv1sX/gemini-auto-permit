@@ -15,7 +15,7 @@ A lightweight Tampermonkey / Violentmonkey userscript for Gemini Web (`https://g
 - **Auto-Approve Permission Prompts**: Detects Chinese and English confirmation dialogs and inline cards, with three click strategies (`Always First`, `Always Only`, `Once Only`).
 - **Auto-Mute on Settings Pages**: Active on chat routes (`/`, `/app/*`, `/gem/*`) by default, and automatically mutes on management routes (`/customize/*`, `/apps/*`, `/extensions/*`, `/settings/*`, `/connectors/*`) while ignoring dropdown menus and switches so you can configure connected apps without interference.
 - **Unobtrusive Floating Control**: Minimizes to a small bottom-right pill during daily use; click to pause, switch UI language (`中文 / EN`), or inspect recent activity. Press `Esc` or click outside to collapse.
-- **Context Guard & Low Overhead**: Compatible with Gemini `Trusted Types` and Shadow DOM, ignores buttons inside code blocks, Markdown prose, and navigation menus, and pauses background polling on hidden tabs.
+- **Context Guard & Background Support**: Compatible with Gemini `Trusted Types` and Shadow DOM, ignores buttons inside code blocks, Markdown prose, and navigation menus, and keeps auto-approving prompts when the window is minimized or in a background tab.
 
 ## Local Development & Testing
 
@@ -37,7 +37,7 @@ Enable "Allow access to file URLs" for Tampermonkey in your browser extensions p
 // ==UserScript==
 // @name         Gemini Auto Permit (Local Dev)
 // @namespace    jarv1sX/gemini-auto-permit-dev
-// @version      1.1.0
+// @version      1.1.1
 // @match        https://gemini.google.com/*
 // @grant        GM_getValue
 // @grant        GM_setValue
