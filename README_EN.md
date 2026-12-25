@@ -58,3 +58,7 @@ node --test test/verify.mjs
 ## License
 
 Licensed under **[MIT + NO CLAUDE License (`MITNC-1.0`)](./LICENSE)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`)—MIT-equivalent permissive terms for individuals and organizations other than **Anthropic, PBC** and its affiliates, with all rights reserved against Anthropic and Claude systems.
+
+## Links
+
+- [LINUX DO](https://linux.do/) — Developer & AI technical community

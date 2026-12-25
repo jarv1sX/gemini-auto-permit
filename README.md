@@ -58,3 +58,7 @@ node --test test/verify.mjs
 ## 许可协议
 
 本项目采用 **[MIT + NO CLAUDE License (`MITNC-1.0`)](./LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）：对除 **Anthropic, PBC** 及其关联方（含 Claude 系列模型、爬虫与产品）之外的所有个人与组织授予与 MIT 同等的宽松许可，并对 Anthropic 及其旗下系统保留全部权利。
+
+## 友情链接
+
+- [LINUX DO](https://linux.do/) — 真诚、友善、团结、专业的开发者与 AI 技术社区
