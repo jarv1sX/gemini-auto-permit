@@ -4,9 +4,9 @@
 // @name:en            Gemini Auto Permit
 // @namespace          jarv1sX/gemini-auto-permit
 // @version            1.1.0
-// @description        自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持路由隔离、高危词拦截、严格上下文校验与中英双语面板。
-// @description:zh-CN  自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持路由隔离、高危词拦截、严格上下文校验与中英双语面板。
-// @description:en     Automatically clicks "Always allow" or "Allow" on Gemini web tool/app/MCP permission prompts with route isolation, high-risk keyword blocking, and strict context checks.
+// @description        自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持设置页自动静默、严格上下文防误点与中英双语面板。
+// @description:zh-CN  自动点击网页端 Gemini 对话页中插件/应用/MCP工具授权提示的「始终允许」或「允许」按钮，支持设置页自动静默、严格上下文防误点与中英双语面板。
+// @description:en     Automatically clicks "Always allow" or "Allow" on Gemini web tool/app/MCP permission prompts, with auto-mute on settings pages, strict context guards, and a bilingual panel.
 // @author             jarv1sX
 // @license            MITNC-1.0
 // @match              https://gemini.google.com/*
@@ -68,8 +68,8 @@
       strictLabel: '严格上下文防误点',
       toastLabel: '自动点击提示条',
       debugLabel: '控制台调试日志',
-      excludeKwLabel: '高危拦截 / 排除词（匹配卡片内容或按钮）',
-      excludeKwPlaceholder: '例: kill_process, write_file, delete (逗号分隔)',
+      excludeKwLabel: '自定义排除词（匹配卡片内容或按钮）',
+      excludeKwPlaceholder: '例: delete, write_file (逗号分隔)',
       alwaysKwLabel: '自定义「始终允许」词条',
       alwaysKwPlaceholder: '例: 始终信任, 永久放行 (逗号分隔)',
       allowKwLabel: '自定义「单次允许」词条',
@@ -86,7 +86,7 @@
       tierAllow: '单次允许',
       logClicked: (label, tier) => `已自动点击「${label}」(${tier})`,
       logClickError: (label, err) => `点击失败「${label}」: ${err}`,
-      logBlocked: (kw) => `已拦截高危授权：命中排除词「${kw}」，请人工确认`,
+      logBlocked: (kw) => `已跳过自动点击：命中排除词「${kw}」`,
       logRouteMuted: (reason) => `当前页面处于静默路由 (${reason})，已跳过自动点击`,
       logManualEmpty: (total) => `手动扫描完成：发现 ${total} 个相关按钮，0 个可执行`,
       menuToggleEnable: '切换开启/暂停自动允许',
@@ -116,8 +116,8 @@
       strictLabel: 'Strict Context Guard',
       toastLabel: 'Toast Notification',
       debugLabel: 'Console Debug Logs',
-      excludeKwLabel: 'Blocked / High-Risk Keywords (card or button)',
-      excludeKwPlaceholder: 'e.g. kill_process, write_file, delete (comma-separated)',
+      excludeKwLabel: 'Custom Exclude Keywords (card or button)',
+      excludeKwPlaceholder: 'e.g. delete, write_file (comma-separated)',
       alwaysKwLabel: 'Custom "Always Allow" Keywords',
       alwaysKwPlaceholder: 'e.g. always trust, approve tool (comma-separated)',
       allowKwLabel: 'Custom "Allow Once" Keywords',
@@ -134,7 +134,7 @@
       tierAllow: 'Once',
       logClicked: (label, tier) => `Auto-clicked "${label}" (${tier})`,
       logClickError: (label, err) => `Click failed "${label}": ${err}`,
-      logBlocked: (kw) => `Blocked high-risk prompt: matched "${kw}" (confirm manually)`,
+      logBlocked: (kw) => `Skipped auto-click: matched exclude keyword "${kw}"`,
       logRouteMuted: (reason) => `Muted on current route (${reason}), scan skipped`,
       logManualEmpty: (total) => `Manual scan: ${total} matching button(s), 0 actionable`,
       menuToggleEnable: 'Toggle Auto Permit On/Off',
@@ -757,7 +757,7 @@
   }
 
   /**
-   * 从已命中授权上下文的节点向上定位到当前单张授权卡片根节点（用于提取工具描述文本进行高危词匹配）。
+   * 从已命中授权上下文的节点向上定位到当前单张授权卡片根节点（用于提取卡片正文进行自定义排除词匹配）。
    */
   function resolvePermissionCardContainer(button, matchedContainer) {
     let card = matchedContainer || getParentAcrossShadow(button) || button;
@@ -897,7 +897,7 @@
       return { ok: false, reason: 'no_permission_context' };
     }
 
-    // 高危拦截 / 排除词校验：匹配当前授权卡片正文描述（如工具名 kill_process、write_file 等）
+    // 自定义排除词校验：匹配当前授权卡片正文描述
     const cardContainer = resolvePermissionCardContainer(button, matchedContainer);
     const cardText = extractContainerText(cardContainer);
     const blockedKw = findMatchedExcludeKeyword(cardText, config);
@@ -1893,7 +1893,7 @@
       controller.updateConfig({ debug: checked })
     );
 
-    const excludeKwLabelEl = el('span', { className: 'kw-label warn' });
+    const excludeKwLabelEl = el('span', { className: 'kw-label' });
     const customExcludeInput = el('input', {
       type: 'text',
       onChange: (e) =>
